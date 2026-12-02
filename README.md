@@ -648,10 +648,6 @@ WMO 強調能促成行動的風險溝通；中央氣象署則明確區分降雨�
 
 ---
 
-```
-
-```
-
 ## 4. 資料策略與時空對齊
 
 ### 4.1 官方資料來源
@@ -826,3 +822,60 @@ Output: Trip Recommendation TR
 | 個人化   | 使用者對行後符合度與建議有用性的問卷評分 |
 | 可理解性 | 使用者能否說出建議的站點、時段與原因     |
 | 系統性   | API 成功率、資料過期處理率、回應時間     |
+
+# 個人化天氣助理｜課堂實作版
+
+> 以下為可執行的靜態網站版本；資料更新由 GitHub Actions 每 3 小時執行，偏好、行程與回饋僅儲存在瀏覽器 localStorage。
+
+## 功能
+
+- 新增多站行程、地點、時間、活動與戶外暴露程度
+- 儲存個人偏好並產生偏好版本
+- 整合 CWA 天氣預報與環境部即時／隔日空品資料快取
+- 降雨、紫外線、空品、冷熱舒適規則引引擎
+- 保留來源、規則版本、證據與資料品質限制
+- 儲存行程歷史及行後回饋；資料僅存在使用者瀏覽器
+
+## GitHub Pages 部署
+
+1. 在 GitHub repository 開啟 `Settings → Secrets and variables → Actions`。
+2. 新增以下 Repository secrets：
+   - `CWA_API_KEY`：中央氣象署資料開放平台金鑰
+   - `MOENV_API_KEY`：環境部開放資料平台 API key
+3. 開啟 `Settings → Pages`，將 Source 設為 **GitHub Actions**。
+4. 執行 `Update environment data and deploy` workflow 或等待每 3 小時排程自動更新。
+
+工作流程也可在 Actions 頁面按 `Run workflow` 手動執行。
+
+## 本機執行
+
+```bash
+npm run serve
+```
+
+瀏覽器開啟 `http://localhost:8080`。
+
+如需手動抓取官方資料（需已設定環境變數）：
+
+```powershell
+$env:CWA_API_KEY="你的CWA金鑰"
+$env:MOENV_API_KEY="你的環境部金鑰"
+npm run fetch:data
+npm test
+```
+
+## 初始規則門檻
+
+門檻集中定義於 `src/js/rules.js`，並附規則版本 `initial-rules-v1`：
+
+- 降雨依降雨機率及雨具接受度調整提醒門檻
+- UV 指數 3 以上進入提醒；較高 UV 優先提升為健康防護
+- AQI 51、101、151 分別對應敏感提醒、敏感族群防護及不健康級別等規則
+- 氣溫與個人怕熱／怕冷傾向產生舒適提醒
+- 健康防護不會因個人偏好被移除
+
+這些門檻是可追溯的課堂初始規則，不應直接視為醫療或官方個人防護指引。
+
+## LLM
+
+目前刻意不呼叫付費雲端模型；結果由規則引擎產生。未來確認供應商與預算後，可將自然語言摘要接到既有決策輸出，且不得改寫規則結果。

@@ -1,0 +1,11 @@
+{
+  "name": "personal-weather-broadcaster",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch:data": "node scripts/fetch-data.mjs",
+    "test": "node --test",
+    "serve": "npx http-server . -p 8080 -c-1"
+  }
+}

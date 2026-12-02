@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "unavailable": true,
+    "updatedAt": null,
+    "message": "尚未取得官方資料快取。請設定 GitHub Secrets 後執行 Actions。"
+  },
+  "weather": {},
+  "airQuality": { "stations": [] },
+  "forecasts": []
+}

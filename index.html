@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <title>個人化天氣助理</title>
+  <link rel="stylesheet" href="./src/styles.css">
+  <link rel="stylesheet" href="./src/weather.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">天</span><span>個人化天氣助理</span></a>
+    <nav aria-label="主要功能">
+      <button class="nav-button active" data-view="weather">現在天氣</button>
+      <button class="nav-button" data-view="history">歷史紀錄</button>
+      <button class="nav-button" data-view="profile">偏好設定</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="weather-view" class="view active">
+      <div class="location-card panel" id="location-card">
+        <div>
+          <p class="eyebrow">目前所在地</p>
+          <h1 id="location-title">正在取得位置…</h1>
+          <p id="location-subtitle">允許定位可自動選取縣市與鄉鎮；不提供定位則可手動選擇。</p>
+        </div>
+        <div class="location-actions">
+          <button id="use-location" class="primary-button" type="button">使用目前定位</button>
+          <button id="toggle-manual" class="secondary-button" type="button">手動選擇</button>
+        </div>
+        <form id="manual-location" class="manual-location" hidden>
+          <label>縣市<select id="city-select" required></select></label>
+          <label>鄉鎮市區<select id="district-select" required></select></label>
+          <button class="primary-button" type="submit">確認所在地</button>
+        </form>
+      </div>
+
+      <div id="data-status" class="data-status">正在讀取快取資料…</div>
+
+      <section id="weather-content" class="weather-content" hidden>
+        <article class="weather-hero panel">
+          <div class="temperature-block">
+            <p class="eyebrow">目前／預報時段</p>
+            <div class="temperature"><span id="temperature">--</span><small>°C</small></div>
+            <h2 id="weather-description">資料整理中</h2>
+          </div>
+          <div class="advice-block">
+            <p class="eyebrow">個人建議</p>
+            <p id="short-advice">正在依偏好與環境資料分析。</p>
+            <div id="priority-tags" class="priority-tags"></div>
+          </div>
+        </article>
+
+        <section class="details-section">
+          <div class="section-heading compact"><div><p class="eyebrow">詳細資訊</p><h2>環境資料</h2></div></div>
+          <div class="detail-grid">
+            <article class="detail-card"><span>降雨機率</span><strong id="rain-detail">--</strong><small id="rain-time">預報時段</small></article>
+            <article class="detail-card"><span>空氣品質 AQI</span><strong id="aqi-detail">--</strong><small id="aqi-detail-extra">尚無資料</small></article>
+            <article class="detail-card"><span>紫外線 UVI</span><strong id="uv-detail">--</strong><small>紫外線防護</small></article>
+            <article class="detail-card"><span>相對濕度</span><strong id="humidity-detail">--</strong><small>濕度資訊</small></article>
+            <article class="detail-card"><span>風速</span><strong id="wind-detail">--</strong><small>風況資訊</small></article>
+            <article class="detail-card"><span>降雨量</span><strong id="rainfall-detail">--</strong><small>累積雨量</small></article>
+          </div>
+        </section>
+
+        <section class="source-section panel">
+          <h2>建議與資料來源</h2>
+          <div id="alert-list" class="alert-list"></div>
+          <p id="source-limits" class="source-limits"></p>
+        </section>
+      </section>
+    </section>
+
+    <section id="history-view" class="view">
+      <div class="section-heading"><div><p class="eyebrow">本機紀錄</p><h1>歷史與回饋</h1></div></div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+
+    <section id="profile-view" class="view">
+      <div class="section-heading"><div><p class="eyebrow">個人設定</p><h1>偏好檔案</h1></div></div>
+      <form id="profile-form" class="panel profile-panel">
+        <label>雨具接受度
+          <select name="rainTolerance"><option value="low">很不想淋雨／願意攜帶雨具</option><option value="medium">視情況攜帶</option><option value="high">盡量不想攜帶雨具</option></select>
+        </label>
+        <label>防曬重視程度
+          <select name="sunProtectionPriority"><option value="high">很重視</option><option value="medium">一般</option><option value="low">較不在意舒適層級提醒</option></select>
+        </label>
+        <label>空品提醒敏感度
+          <select name="airQualityAlertSensitivity"><option value="high">較敏感，優先提醒防護</option><option value="medium">一般</option><option value="low">僅提示明顯健康提醒</option></select>
+        </label>
+        <label>熱冷傾向
+          <select name="thermalPreference"><option value="hot-sensitive">怕熱／偏好涼爽</option><option value="neutral">沒有明顯傾向</option><option value="cold-sensitive">怕冷／偏好保暖</option></select>
+        </label>
+        <button class="primary-button" type="submit">儲存偏好</button>
+        <p class="privacy-note">偏好與目前所在地僅儲存在此瀏覽器的 localStorage，不會上傳或同步。</p>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="feedback-dialog">
+    <form id="feedback-form">
+      <h2>行後回饋</h2>
+      <input type="hidden" name="itineraryId">
+      <label>天氣符合程度<select name="weatherMatch"><option value="5">非常符合</option><option value="4">符合</option><option value="3">普通</option><option value="2">不太符合</option><option value="1">完全不符合</option></select></label>
+      <label>空品符合程度<select name="airQualityMatch"><option value="5">非常符合</option><option value="4">符合</option><option value="3">普通</option><option value="2">不太符合</option><option value="1">完全不符合</option></select></label>
+      <label>建議實用性<select name="usefulness"><option value="5">非常實用</option><option value="4">實用</option><option value="3">普通</option><option value="2">不實用</option><option value="1">完全不實用</option></select></label>
+      <label>補充文字<textarea name="freeText" rows="3"></textarea></label>
+      <div class="dialog-actions"><button type="button" id="feedback-cancel">取消</button><button class="primary-button" type="submit">送出回饋</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/js/app-weather.js"></script>
+</body>
+</html>
